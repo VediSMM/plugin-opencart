@@ -1,0 +1,62 @@
+<?php
+
+declare(strict_types=1);
+
+namespace VediSMM\OpenCart;
+
+use RuntimeException;
+
+final class SubmissionService
+{
+    public function __construct(
+        private readonly VediSMMGateway $gateway,
+        private readonly string $installId,
+    ) {
+    }
+
+    /**
+     * @param array<string, mixed> $product
+     * @param array{account_ids?: list<mixed>, group_ids?: list<mixed>, media_ids?: list<mixed>} $selection
+     * @param array{has_permission?: bool, csrf_valid?: bool, action?: string} $context
+     * @return array<string, mixed>
+     */
+    public function submitProduct(array $product, array $selection, array $context): array
+    {
+        $this->assertAuthorized($context);
+        $action = (string) ($context['action'] ?? 'draft');
+        $sourceId = (int) ($product['product_id'] ?? 0);
+        $version = Normalizer::sourceVersion($product['date_modified'] ?? '', $sourceId ?: '1');
+        $draft = ContentMapper::fromProduct($product, $selection)->toArray();
+        $draftResponse = $this->gateway->createDraft($draft, Idempotency::forAction($this->installId, 'product', $sourceId, $version, 'draft'));
+        $postId = (int) ($draftResponse['body']['data']['id'] ?? 0);
+        $postVersion = (int) ($draftResponse['body']['data']['version'] ?? 1);
+        $auditRequestId = $draftResponse['headers']['Request-Id'] ?? null;
+        $result = [
+            'post_id' => $postId,
+            'status' => $draftResponse['body']['data']['status'] ?? 'draft',
+            'audit' => ['request_id' => $auditRequestId],
+        ];
+
+        if ($action === 'publish') {
+            $publishResponse = $this->gateway->publish($postId, $postVersion, Idempotency::forAction($this->installId, 'product', $sourceId, $version, 'publish'));
+            $result['job_id'] = (int) ($publishResponse['body']['data']['id'] ?? 0);
+            $result['status'] = $publishResponse['body']['data']['status'] ?? 'queued';
+            $result['audit']['request_id'] = $publishResponse['headers']['Request-Id'] ?? $auditRequestId;
+        }
+
+        return $result;
+    }
+
+    /**
+     * @param array{has_permission?: bool, csrf_valid?: bool} $context
+     */
+    private function assertAuthorized(array $context): void
+    {
+        if (($context['has_permission'] ?? false) !== true) {
+            throw new RuntimeException('vedismm_permission_denied');
+        }
+        if (($context['csrf_valid'] ?? false) !== true) {
+            throw new RuntimeException('vedismm_invalid_csrf');
+        }
+    }
+}

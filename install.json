@@ -1,0 +1,13 @@
+{
+  "name": "VediSMM for OpenCart",
+  "version": "1.0.0",
+  "author": "VediSMM",
+  "link": "https://vedismm.ru",
+  "code": "vedismm",
+  "extension": "module",
+  "compatibility": [
+    "4.1.x",
+    "4.0.x"
+  ],
+  "description": "Send OpenCart catalog content to VediSMM drafts and publish queues."
+}

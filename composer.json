@@ -1,0 +1,19 @@
+{
+  "name": "vedismm/plugin-opencart",
+  "description": "VediSMM extension for OpenCart.",
+  "type": "project",
+  "license": "MIT",
+  "require": {
+    "php": ">=8.1",
+    "ext-json": "*"
+  },
+  "autoload": {
+    "psr-4": {
+      "VediSMM\\OpenCart\\": "upload/extension/vedismm/system/library/vedismm/"
+    }
+  },
+  "scripts": {
+    "test": "php tests/DomainTest.php && php tests/SubmissionTest.php",
+    "phpstan": "php tests/StaticAnalysis.php"
+  }
+}

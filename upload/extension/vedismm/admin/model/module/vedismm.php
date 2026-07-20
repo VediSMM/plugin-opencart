@@ -1,0 +1,43 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Opencart\Admin\Model\Extension\VediSMM\Module;
+
+final class VediSMM extends \Opencart\System\Engine\Model
+{
+    /**
+     * @param array<string, mixed> $data
+     */
+    public function saveSettings(array $data): void
+    {
+        $this->load->model('setting/setting');
+        $settings = [
+            'module_vedismm_status' => (int) ($data['module_vedismm_status'] ?? 0),
+            'module_vedismm_api_base_url' => trim((string) ($data['module_vedismm_api_base_url'] ?? 'https://vedismm.ru/api/v1')),
+        ];
+        $this->model_setting_setting->editSetting('module_vedismm', $settings);
+
+        $token = trim((string) ($data['module_vedismm_api_token'] ?? ''));
+        if ($token !== '') {
+            $this->saveApiToken($token);
+        }
+    }
+
+    public function saveApiToken(string $token): void
+    {
+        $this->load->model('setting/setting');
+        $this->model_setting_setting->editSettingValue('config', 'config_vedismm_api_token', $token);
+    }
+
+    /**
+     * @param array<string, mixed> $settings
+     * @return array<string, mixed>
+     */
+    public function redactTokenForExport(array $settings): array
+    {
+        unset($settings['config_vedismm_api_token'], $settings['module_vedismm_api_token']);
+
+        return $settings;
+    }
+}

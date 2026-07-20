@@ -1,0 +1,45 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <button type="submit" form="form-vedismm" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa-solid fa-save"></i></button>
+        <a href="{{ cancel }}" data-bs-toggle="tooltip" title="{{ button_cancel }}" class="btn btn-light"><i class="fa-solid fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-share-nodes"></i> {{ text_edit }}</div>
+      <div class="card-body">
+        <form id="form-vedismm" action="{{ action }}" method="post" data-oc-toggle="ajax">
+          <div class="row mb-3">
+            <label class="col-sm-2 col-form-label" for="input-status">{{ entry_status }}</label>
+            <div class="col-sm-10">
+              <select name="module_vedismm_status" id="input-status" class="form-select">
+                <option value="1"{% if status %} selected{% endif %}>{{ text_enabled }}</option>
+                <option value="0"{% if not status %} selected{% endif %}>{{ text_disabled }}</option>
+              </select>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-2 col-form-label" for="input-base-url">{{ entry_api_base_url }}</label>
+            <div class="col-sm-10">
+              <input type="url" name="module_vedismm_api_base_url" value="{{ api_base_url }}" id="input-base-url" class="form-control" placeholder="https://vedismm.ru/api/v1">
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-2 col-form-label" for="input-token">{{ entry_api_token }}</label>
+            <div class="col-sm-10">
+              <input type="password" name="module_vedismm_api_token" value="" id="input-token" class="form-control" autocomplete="new-password">
+              <div class="form-text">{% if token_present %}{{ text_token_saved }}{% else %}{{ help_api_token }}{% endif %}</div>
+            </div>
+          </div>
+          <input type="hidden" name="user_token" value="{{ user_token }}">
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{{ footer }}

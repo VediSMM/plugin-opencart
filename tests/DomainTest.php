@@ -1,0 +1,75 @@
+<?php
+
+declare(strict_types=1);
+
+require __DIR__ . '/bootstrap.php';
+
+$root = dirname(__DIR__);
+$requiredFiles = [
+    'install.json',
+    'upload/extension/vedismm/admin/controller/module/vedismm.php',
+    'upload/extension/vedismm/admin/model/module/vedismm.php',
+    'upload/extension/vedismm/admin/view/template/module/vedismm.twig',
+    'upload/extension/vedismm/admin/language/en-gb/module/vedismm.php',
+    'upload/extension/vedismm/admin/language/ru-ru/module/vedismm.php',
+];
+foreach ($requiredFiles as $file) {
+    opencart_check("{$file} exists", is_file($root . '/' . $file));
+}
+
+$classes = [
+    'VediSMM\\OpenCart\\ContentMapper',
+    'VediSMM\\OpenCart\\DraftInput',
+    'VediSMM\\OpenCart\\Idempotency',
+    'VediSMM\\OpenCart\\Normalizer',
+    'VediSMM\\OpenCart\\SubmissionService',
+    'VediSMM\\OpenCart\\VediSMMGateway',
+];
+foreach ($classes as $class) {
+    opencart_check("{$class} exists", class_exists($class));
+}
+if (array_filter($classes, static fn (string $class): bool => !class_exists($class)) !== []) {
+    opencart_finish();
+}
+
+$mapped = \VediSMM\OpenCart\ContentMapper::fromProduct([
+    'product_id' => '42',
+    'name' => '  OpenCart &amp; VediSMM  ',
+    'description' => '<p>Hello&nbsp;<strong>catalog</strong></p>',
+    'meta_description' => '',
+    'price' => '1200.00',
+    'currency' => 'RUB',
+    'quantity' => '5',
+    'url' => 'https://shop.example/product/42',
+    'image' => 'https://shop.example/image/cache/catalog/demo.jpg',
+    'date_modified' => '2026-07-21 01:00:00',
+], ['account_ids' => ['101', '101'], 'group_ids' => ['201'], 'media_ids' => ['301']])->toArray();
+
+opencart_check('product mapper normalizes DraftInput',
+    $mapped['title'] === 'OpenCart & VediSMM'
+    && str_contains($mapped['content'], 'Hello catalog')
+    && str_contains($mapped['content'], '1200.00 RUB')
+    && $mapped['link'] === 'https://shop.example/product/42'
+    && $mapped['account_ids'] === [101]
+    && $mapped['group_ids'] === [201]
+    && $mapped['media_ids'] === [301]
+    && $mapped['metadata']['cms'] === 'opencart'
+    && $mapped['metadata']['source_type'] === 'product'
+);
+
+$category = \VediSMM\OpenCart\ContentMapper::fromCategory([
+    'category_id' => 7,
+    'name' => ' Summer ',
+    'description' => '<p>Season launch</p>',
+    'url' => 'https://shop.example/summer',
+], ['account_ids' => [], 'group_ids' => ['201'], 'media_ids' => []])->toArray();
+opencart_check('category mapper supports non-product catalog content',
+    $category['title'] === 'Summer'
+    && $category['content'] === 'Season launch'
+    && $category['group_ids'] === [201]
+    && $category['metadata']['source_type'] === 'category');
+
+opencart_check('idempotency key uses OpenCart catalog resource',
+    \VediSMM\OpenCart\Idempotency::forAction('install-abc', 'product', 42, '20260721010000', 'draft') === 'cms:install-abc:product:42:20260721010000:draft');
+
+opencart_finish();
