@@ -16,7 +16,7 @@ final class SubmissionService
 
     /**
      * @param array<string, mixed> $product
-     * @param array{account_ids?: list<mixed>, group_ids?: list<mixed>, media_ids?: list<mixed>} $selection
+     * @param array{account_ids?: list<mixed>, group_ids?: list<mixed>, media_ids?: list<mixed>, shorten_links?: mixed, add_source?: mixed} $selection
      * @param array{has_permission?: bool, csrf_valid?: bool, action?: string} $context
      * @return array<string, mixed>
      */

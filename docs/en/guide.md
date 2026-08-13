@@ -20,3 +20,20 @@ Official marketplace: [OpenCart Extension Store](https://www.opencart.com/index.
 ## Security notes
 
 The extension stores the VediSMM token separately under `config_vedismm_api_token` and excludes it from exported extension settings. Publish requests include idempotency keys based on the OpenCart source item, source version, and action.
+
+## Tracking Links
+
+The VediSMM module settings contain native **Shorten links** and **Add network
+source** checkboxes. Both default to off. The source control is disabled and
+cleared while shortening is off, and settings persistence plus catalog mapping
+repeat that dependency check. Values are sent only under `options.tracking`;
+the extension neither rewrites product or category URLs nor stores
+generated-link state. Settings use OpenCart's native modify permission and
+`user_token` flow.
+
+VediSMM creates a separate short link for each target network. With source
+attribution enabled, if a non-empty `utm_source` is absent, VediSMM adds
+`utm_source=<network>` and preserves an existing `utm_term`. If `utm_source`
+exists, VediSMM preserves it and replaces every existing `utm_term` (or adds
+one) with exactly one `utm_term=<network>`. Other query parameters, encoded
+values, their order, and the fragment remain unchanged.

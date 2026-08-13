@@ -36,10 +36,44 @@
               <div class="form-text">{% if token_present %}{{ text_token_saved }}{% else %}{{ help_api_token }}{% endif %}</div>
             </div>
           </div>
+          <div class="row mb-3">
+            <label class="col-sm-2 col-form-label" for="input-shorten-links">{{ entry_shorten_links }}</label>
+            <div class="col-sm-10">
+              <div class="form-check form-switch form-switch-lg">
+                <input type="checkbox" name="module_vedismm_shorten_links" value="1" id="input-shorten-links" class="form-check-input" aria-describedby="help-shorten-links"{% if shorten_links %} checked{% endif %}>
+              </div>
+              <div class="form-text" id="help-shorten-links">{{ help_shorten_links }}</div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-2 col-form-label" for="input-add-source">{{ entry_add_source }}</label>
+            <div class="col-sm-10">
+              <div class="form-check form-switch form-switch-lg">
+                <input type="checkbox" name="module_vedismm_add_source" value="1" id="input-add-source" class="form-check-input" aria-describedby="help-add-source"{% if add_source %} checked{% endif %}{% if not shorten_links %} disabled{% endif %}>
+              </div>
+              <div class="form-text" id="help-add-source">{{ help_add_source }}</div>
+            </div>
+          </div>
           <input type="hidden" name="user_token" value="{{ user_token }}">
         </form>
       </div>
     </div>
   </div>
 </div>
+<script>
+(() => {
+  const shorten = document.getElementById('input-shorten-links');
+  const source = document.getElementById('input-add-source');
+
+  const syncTrackingDependency = () => {
+    if (!shorten.checked) {
+      source.checked = false;
+    }
+    source.disabled = !shorten.checked;
+  };
+
+  shorten.addEventListener('change', syncTrackingDependency);
+  syncTrackingDependency();
+})();
+</script>
 {{ footer }}

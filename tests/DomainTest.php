@@ -57,6 +57,62 @@ opencart_check('product mapper normalizes DraftInput',
     && $mapped['metadata']['source_type'] === 'product'
 );
 
+opencart_check('product tracking options default to explicit false values',
+    ($mapped['options']['tracking'] ?? null) === [
+        'shorten_links' => false,
+        'add_source' => false,
+    ]);
+
+$direct = new \VediSMM\OpenCart\DraftInput(
+    'Title',
+    'Body',
+    'https://shop.example/original?utm_source=editor',
+    [],
+    [],
+    [],
+    [],
+    true,
+    true,
+);
+$directPayload = $direct->toArray();
+opencart_check('direct DraftInput exposes nested tracking options without rewriting its link',
+    ($directPayload['options']['tracking'] ?? null) === [
+        'shorten_links' => true,
+        'add_source' => true,
+    ]
+    && $directPayload['link'] === 'https://shop.example/original?utm_source=editor'
+    && !array_key_exists('shorten_links', $directPayload)
+    && !array_key_exists('add_source', $directPayload));
+
+$clamped = new \VediSMM\OpenCart\DraftInput('Title', 'Body', null, [], [], [], [], false, true);
+opencart_check('DraftInput clamps source attribution when shortening is off',
+    ($clamped->toArray()['options']['tracking'] ?? null) === [
+        'shorten_links' => false,
+        'add_source' => false,
+    ]);
+
+foreach ([true, 1, '1'] as $value) {
+    $tracking = \VediSMM\OpenCart\ContentMapper::fromProduct(
+        ['product_id' => 42, 'name' => 'Title'],
+        ['shorten_links' => $value, 'add_source' => $value],
+    )->toArray()['options']['tracking'] ?? null;
+    opencart_check('product mapper accepts the native checked value ' . var_export($value, true), $tracking === [
+        'shorten_links' => true,
+        'add_source' => true,
+    ]);
+}
+
+foreach (['true', 'on', 'yes', 2, '0', false, null] as $value) {
+    $tracking = \VediSMM\OpenCart\ContentMapper::fromProduct(
+        ['product_id' => 42, 'name' => 'Title'],
+        ['shorten_links' => $value, 'add_source' => true],
+    )->toArray()['options']['tracking'] ?? null;
+    opencart_check('product mapper rejects non-native truthy value ' . var_export($value, true), $tracking === [
+        'shorten_links' => false,
+        'add_source' => false,
+    ]);
+}
+
 $category = \VediSMM\OpenCart\ContentMapper::fromCategory([
     'category_id' => 7,
     'name' => ' Summer ',
@@ -68,6 +124,19 @@ opencart_check('category mapper supports non-product catalog content',
     && $category['content'] === 'Season launch'
     && $category['group_ids'] === [201]
     && $category['metadata']['source_type'] === 'category');
+
+$categoryTracking = \VediSMM\OpenCart\ContentMapper::fromCategory(
+    ['category_id' => 7, 'name' => 'Summer', 'url' => 'https://shop.example/summer'],
+    ['shorten_links' => '1', 'add_source' => '1'],
+)->toArray();
+opencart_check('category mapper uses the same nested tracking contract',
+    ($categoryTracking['options']['tracking'] ?? null) === [
+        'shorten_links' => true,
+        'add_source' => true,
+    ]
+    && $categoryTracking['link'] === 'https://shop.example/summer'
+    && !array_key_exists('shorten_links', $categoryTracking)
+    && !array_key_exists('add_source', $categoryTracking));
 
 opencart_check('idempotency key uses OpenCart catalog resource',
     \VediSMM\OpenCart\Idempotency::forAction('install-abc', 'product', 42, '20260721010000', 'draft') === 'cms:install-abc:product:42:20260721010000:draft');

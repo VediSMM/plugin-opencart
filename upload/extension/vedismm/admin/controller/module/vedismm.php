@@ -19,15 +19,24 @@ final class VediSMM extends \Opencart\System\Engine\Controller
             return;
         }
 
+        $shortenLinks = self::checkbox($this->config->get('module_vedismm_shorten_links'));
+
         $data = [
             'action' => $this->url->link('extension/vedismm/module/vedismm', 'user_token=' . $this->session->data['user_token']),
             'cancel' => $this->url->link('extension/extension', 'user_token=' . $this->session->data['user_token'] . '&type=module'),
             'api_base_url' => $this->config->get('module_vedismm_api_base_url') ?: 'https://vedismm.ru/api/v1',
             'status' => (bool) $this->config->get('module_vedismm_status'),
             'token_present' => (bool) $this->config->get('config_vedismm_api_token'),
+            'shorten_links' => $shortenLinks,
+            'add_source' => $shortenLinks && self::checkbox($this->config->get('module_vedismm_add_source')),
             'user_token' => $this->session->data['user_token'] ?? '',
         ];
 
         $this->response->setOutput($this->load->view('extension/vedismm/module/vedismm', $data));
+    }
+
+    private static function checkbox(mixed $value): bool
+    {
+        return in_array($value, [true, 1, '1'], true);
     }
 }

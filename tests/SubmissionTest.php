@@ -34,7 +34,13 @@ $result = $service->submitProduct([
     'description' => '<p>Body</p>',
     'url' => 'https://shop.example/product/42',
     'date_modified' => '2026-07-21 01:00:00',
-], ['account_ids' => ['101'], 'group_ids' => [], 'media_ids' => []], [
+], [
+    'account_ids' => ['101'],
+    'group_ids' => [],
+    'media_ids' => [],
+    'shorten_links' => '1',
+    'add_source' => '1',
+], [
     'has_permission' => true,
     'csrf_valid' => true,
     'action' => 'publish',
@@ -52,6 +58,14 @@ opencart_check('submission creates draft and versioned publish request',
     && $calls[1]['body'] === ['version' => 1]
     && $result['audit']['request_id'] === 'fixture-publish'
 );
+
+opencart_check('gateway receives only nested tracking fields',
+    ($calls[0]['body']['options']['tracking'] ?? null) === [
+        'shorten_links' => true,
+        'add_source' => true,
+    ]
+    && !array_key_exists('shorten_links', $calls[0]['body'])
+    && !array_key_exists('add_source', $calls[0]['body']));
 
 foreach ([
     ['has_permission' => false, 'csrf_valid' => true, 'code' => 'vedismm_permission_denied'],
@@ -72,5 +86,25 @@ opencart_check('admin model keeps API token out of exported extension settings',
     && str_contains($modelSource, 'config_vedismm_api_token')
     && str_contains($modelSource, 'redactTokenForExport')
 );
+
+$controllerSource = (string) file_get_contents(dirname(__DIR__) . '/upload/extension/vedismm/admin/controller/module/vedismm.php');
+$templateSource = (string) file_get_contents(dirname(__DIR__) . '/upload/extension/vedismm/admin/view/template/module/vedismm.twig');
+opencart_check('admin model strictly normalizes and clamps tracking settings',
+    str_contains($modelSource, "in_array(\$value, [true, 1, '1'], true)")
+    && str_contains($modelSource, "'module_vedismm_shorten_links'")
+    && str_contains($modelSource, "'module_vedismm_add_source'")
+    && str_contains($modelSource, '$shortenLinks &&'));
+
+opencart_check('native settings form exposes accessible dependent tracking checkboxes',
+    str_contains($controllerSource, "'shorten_links'")
+    && str_contains($controllerSource, "'add_source'")
+    && str_contains($templateSource, 'name="module_vedismm_shorten_links"')
+    && str_contains($templateSource, 'name="module_vedismm_add_source"')
+    && substr_count($templateSource, 'value="1"') >= 2
+    && substr_count($templateSource, 'aria-describedby=') >= 2
+    && str_contains($templateSource, 'disabled')
+    && str_contains($templateSource, 'source.checked = false')
+    && str_contains($templateSource, 'source.disabled = !shorten.checked')
+    && str_contains($templateSource, 'name="user_token"'));
 
 opencart_finish();

@@ -8,7 +8,7 @@ final class ContentMapper
 {
     /**
      * @param array<string, mixed> $product
-     * @param array{account_ids?: list<mixed>, group_ids?: list<mixed>, media_ids?: list<mixed>} $selection
+     * @param array{account_ids?: list<mixed>, group_ids?: list<mixed>, media_ids?: list<mixed>, shorten_links?: mixed, add_source?: mixed} $selection
      */
     public static function fromProduct(array $product, array $selection): DraftInput
     {
@@ -17,6 +17,7 @@ final class ContentMapper
         $price = trim((string) ($product['price'] ?? ''));
         $currency = trim((string) ($product['currency'] ?? ''));
         $quantity = trim((string) ($product['quantity'] ?? ''));
+        $shortenLinks = Normalizer::checkbox($selection['shorten_links'] ?? false);
         $details = [];
         if ($description !== '') {
             $details[] = $description;
@@ -42,17 +43,20 @@ final class ContentMapper
                 'image' => Normalizer::nullableUrl($product['image'] ?? null),
                 'source_version' => Normalizer::sourceVersion($product['date_modified'] ?? '', $product['product_id'] ?? '1'),
             ],
+            $shortenLinks,
+            $shortenLinks && Normalizer::checkbox($selection['add_source'] ?? false),
         );
     }
 
     /**
      * @param array<string, mixed> $category
-     * @param array{account_ids?: list<mixed>, group_ids?: list<mixed>, media_ids?: list<mixed>} $selection
+     * @param array{account_ids?: list<mixed>, group_ids?: list<mixed>, media_ids?: list<mixed>, shorten_links?: mixed, add_source?: mixed} $selection
      */
     public static function fromCategory(array $category, array $selection): DraftInput
     {
         $title = Normalizer::text($category['name'] ?? 'OpenCart category');
         $content = Normalizer::text($category['description'] ?? '') ?: $title;
+        $shortenLinks = Normalizer::checkbox($selection['shorten_links'] ?? false);
 
         return new DraftInput(
             $title,
@@ -67,6 +71,8 @@ final class ContentMapper
                 'source_id' => (string) ($category['category_id'] ?? ''),
                 'source_version' => Normalizer::sourceVersion($category['date_modified'] ?? '', $category['category_id'] ?? '1'),
             ],
+            $shortenLinks,
+            $shortenLinks && Normalizer::checkbox($selection['add_source'] ?? false),
         );
     }
 }
