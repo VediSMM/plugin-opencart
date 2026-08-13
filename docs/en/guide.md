@@ -23,6 +23,11 @@ The extension stores the VediSMM token separately under `config_vedismm_api_toke
 
 ## Tracking Links
 
+The module page also has an explicit **Create VediSMM draft** action. Enter a
+saved product ID to load that product through OpenCart's catalog model and send
+one draft. The POST action checks the native `user_token` and module modify
+permission; products are never sent automatically.
+
 The VediSMM module settings contain native **Shorten links** and **Add network
 source** checkboxes. Both default to off. The source control is disabled and
 cleared while shortening is off, and settings persistence plus catalog mapping

@@ -162,4 +162,136 @@ foreach ($configuredCases as $configuredCase) {
     );
 }
 
+if (!class_exists('Opencart\\System\\Engine\\Controller')) {
+    eval(<<<'PHP'
+namespace Opencart\System\Engine;
+class Controller
+{
+    public mixed $load;
+    public mixed $request;
+    public mixed $user;
+    public mixed $session;
+    public mixed $config;
+    public mixed $response;
+    public mixed $model_catalog_product;
+}
+PHP);
+}
+
+final class OpenCartTestStream
+{
+    public mixed $context;
+    /** @var array<int,array<string,mixed>> */
+    public static array $requests = [];
+    private string $response = '';
+    private int $position = 0;
+    public function stream_open(string $path, string $mode, int $options, ?string &$openedPath): bool
+    {
+        self::$requests[] = ['url' => $path, 'options' => stream_context_get_options($this->context)];
+        $this->response = '{"data":{"id":909,"status":"draft","version":1}}';
+        return true;
+    }
+    public function stream_read(int $count): string
+    {
+        $chunk = substr($this->response, $this->position, $count);
+        $this->position += strlen($chunk);
+        return $chunk;
+    }
+    public function stream_eof(): bool { return $this->position >= strlen($this->response); }
+    /** @return array<string,int> */
+    public function stream_stat(): array { return ['size' => strlen($this->response)]; }
+}
+if (!in_array('vedismmtest', stream_get_wrappers(), true)) {
+    stream_wrapper_register('vedismmtest', OpenCartTestStream::class);
+}
+
+$controllerFile = dirname(__DIR__) . '/upload/extension/vedismm/admin/controller/module/vedismm.php';
+require_once $controllerFile;
+$controllerClass = 'Opencart\\Admin\\Controller\\Extension\\VediSMM\\Module\\VediSMM';
+$nativeController = new $controllerClass();
+$nativeController->load = new class {
+    public function language(string $route): void {}
+    public function model(string $route): void {}
+};
+$nativeController->request = (object) [
+    'server' => ['REQUEST_METHOD' => 'POST'],
+    'post' => ['product_id' => '77', 'user_token' => 'native-user-token'],
+    'get' => [],
+];
+$permissionUser = new class {
+    public bool $allowed = true;
+    public function hasPermission(string $action, string $route): bool
+    {
+        return $this->allowed && $action === 'modify' && $route === 'extension/vedismm/module/vedismm';
+    }
+};
+$nativeController->user = $permissionUser;
+$nativeController->session = (object) ['data' => ['user_token' => 'native-user-token']];
+$nativeController->config = new class {
+    /** @var array<string,mixed> */
+    private array $values = [
+        'config_vedismm_api_token' => 'native-config-token',
+        'module_vedismm_api_base_url' => 'vedismmtest://api/v1',
+        'module_vedismm_shorten_links' => 1,
+        'module_vedismm_add_source' => 1,
+        'config_url' => 'https://shop.example/',
+        'config_currency' => 'RUB',
+        'config_encryption' => 'install-native',
+    ];
+    public function get(string $key): mixed { return $this->values[$key] ?? null; }
+};
+$nativeController->model_catalog_product = new class {
+    /** @return array<string,mixed> */
+    public function getProduct(int $productId): array
+    {
+        return [
+            'product_id' => $productId,
+            'name' => 'Native OpenCart product',
+            'description' => '<p>Native body</p>',
+            'price' => '1200.00',
+            'quantity' => 5,
+            'date_modified' => '2026-08-13 17:00:00',
+        ];
+    }
+};
+$nativeController->response = new class {
+    /** @var array<int,string> */
+    public array $headers = [];
+    public string $output = '';
+    public function addHeader(string $header): void { $this->headers[] = $header; }
+    public function setOutput(string $output): void { $this->output = $output; }
+};
+
+if (method_exists($nativeController, 'submitProduct')) {
+    $nativeController->submitProduct();
+}
+$nativeRequest = OpenCartTestStream::$requests[0] ?? [];
+$nativeBody = json_decode((string) ($nativeRequest['options']['http']['content'] ?? ''), true);
+$nativeResponse = json_decode($nativeController->response->output, true);
+opencart_check('native OpenCart submit route loads product and reaches configured service factory',
+    method_exists($nativeController, 'submitProduct')
+    && ($nativeRequest['url'] ?? null) === 'vedismmtest://api/v1/posts'
+    && str_contains((string) ($nativeRequest['options']['http']['header'] ?? ''), 'Authorization: Bearer native-config-token')
+    && ($nativeBody['title'] ?? null) === 'Native OpenCart product'
+    && ($nativeBody['link'] ?? null) === 'https://shop.example/index.php?route=product/product&product_id=77'
+    && ($nativeBody['options']['tracking'] ?? null) === ['shorten_links' => true, 'add_source' => true]
+    && ($nativeResponse['result']['post_id'] ?? null) === 909
+    && !array_key_exists('shorten_links', $nativeBody ?? [])
+    && !array_key_exists('add_source', $nativeBody ?? []),
+    ['request' => $nativeRequest, 'response' => $nativeResponse]);
+
+$permissionUser->allowed = false;
+$nativeController->submitProduct();
+opencart_check('native OpenCart modify permission blocks outbound submission', count(OpenCartTestStream::$requests) === 1);
+$permissionUser->allowed = true;
+$nativeController->request->post['user_token'] = 'forged-token';
+$nativeController->submitProduct();
+opencart_check('native OpenCart user_token blocks forged outbound submission', count(OpenCartTestStream::$requests) === 1);
+
+$templateSource = (string) file_get_contents(dirname(__DIR__) . '/upload/extension/vedismm/admin/view/template/module/vedismm.twig');
+opencart_check('settings screen exposes explicit product draft action with native token',
+    str_contains($templateSource, 'action="{{ submit_action }}"')
+    && str_contains($templateSource, 'name="product_id"')
+    && str_contains($templateSource, 'name="user_token"'));
+
 opencart_finish();
