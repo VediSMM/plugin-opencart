@@ -55,8 +55,6 @@ opencart_check('product mapper normalizes DraftInput',
     && $mapped['account_ids'] === [101]
     && $mapped['group_ids'] === [201]
     && $mapped['media_ids'] === [301]
-    && $mapped['metadata']['cms'] === 'opencart'
-    && $mapped['metadata']['source_type'] === 'product'
 );
 
 opencart_check('product tracking options default to explicit false values',
@@ -64,6 +62,11 @@ opencart_check('product tracking options default to explicit false values',
         'shorten_links' => false,
         'add_source' => false,
     ]);
+opencart_check('OpenCart request body contains only canonical PostCreateRequest fields',
+    array_keys($mapped) === [
+        'title', 'content', 'link', 'account_ids', 'group_ids', 'media_ids', 'options',
+    ],
+    array_keys($mapped));
 
 $direct = new \VediSMM\OpenCart\DraftInput(
     'Title',
@@ -124,8 +127,7 @@ $category = \VediSMM\OpenCart\ContentMapper::fromCategory([
 opencart_check('category mapper supports non-product catalog content',
     $category['title'] === 'Summer'
     && $category['content'] === 'Season launch'
-    && $category['group_ids'] === [201]
-    && $category['metadata']['source_type'] === 'category');
+    && $category['group_ids'] === [201]);
 
 $categoryTracking = \VediSMM\OpenCart\ContentMapper::fromCategory(
     ['category_id' => 7, 'name' => 'Summer', 'url' => 'https://shop.example/summer'],
