@@ -14,6 +14,6 @@ $_['entry_shorten_links'] = 'Сокращать ссылки';
 $_['entry_add_source'] = 'Добавлять источник-соцсеть';
 $_['help_api_token'] = 'Создайте токен VediSMM со scope posts:write, posts:publish, accounts:read и groups:read.';
 $_['help_shorten_links'] = 'Создавать отдельную короткую ссылку для каждой целевой соцсети.';
-$_['help_add_source'] = 'Добавлять автоматическую атрибуцию по соцсети. Требует сокращения ссылок; существующие UTM-параметры обрабатываются по описанным правилам приоритета.';
+$_['help_add_source'] = 'Требует сокращения. Если utm_source отсутствует, добавить utm_source=<network> и сохранить существующий utm_term. Если utm_source уже есть, сохранить его и заменить либо добавить один utm_term=<network>.';
 $_['button_save'] = 'Сохранить';
 $_['button_cancel'] = 'Отмена';

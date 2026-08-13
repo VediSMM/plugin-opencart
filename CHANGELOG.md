@@ -4,6 +4,7 @@
 
 - Add explicit nested tracking options with strict OpenCart setting normalization.
 - Add accessible dependent link-shortening settings with server-side clamping.
+- Apply saved tracking settings to outbound submissions through the OpenCart configuration-aware service factory.
 - Document the unchanged-input guarantee and exact UTM precedence in English and Russian.
 - Initialize the independent OpenCart plugin repository boundary.
 - Add distribution, contribution, and security documents.

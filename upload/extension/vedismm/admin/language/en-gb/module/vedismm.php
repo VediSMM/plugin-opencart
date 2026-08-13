@@ -14,6 +14,6 @@ $_['entry_shorten_links'] = 'Shorten links';
 $_['entry_add_source'] = 'Add network source';
 $_['help_api_token'] = 'Create a VediSMM token with posts:write, posts:publish, accounts:read and groups:read scopes.';
 $_['help_shorten_links'] = 'Create a separate short link for each target network.';
-$_['help_add_source'] = 'Add automatic per-network attribution. Requires link shortening; existing UTM parameters follow the documented precedence rules.';
+$_['help_add_source'] = 'Requires shortening. If utm_source is absent, add utm_source=<network> and preserve existing utm_term. If utm_source exists, preserve it and replace or add one utm_term=<network>.';
 $_['button_save'] = 'Save';
 $_['button_cancel'] = 'Cancel';

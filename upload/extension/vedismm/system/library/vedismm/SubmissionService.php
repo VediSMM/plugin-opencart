@@ -11,6 +11,8 @@ final class SubmissionService
     public function __construct(
         private readonly VediSMMGateway $gateway,
         private readonly string $installId,
+        /** @var null|callable(): array<string,mixed> */
+        private readonly mixed $trackingSettings = null,
     ) {
     }
 
@@ -23,6 +25,7 @@ final class SubmissionService
     public function submitProduct(array $product, array $selection, array $context): array
     {
         $this->assertAuthorized($context);
+        $selection = $this->withConfiguredTracking($selection);
         $action = (string) ($context['action'] ?? 'draft');
         $sourceId = (int) ($product['product_id'] ?? 0);
         $version = Normalizer::sourceVersion($product['date_modified'] ?? '', $sourceId ?: '1');
@@ -45,6 +48,27 @@ final class SubmissionService
         }
 
         return $result;
+    }
+
+    /**
+     * @param array<string,mixed> $selection
+     * @return array<string,mixed>
+     */
+    private function withConfiguredTracking(array $selection): array
+    {
+        if (!is_callable($this->trackingSettings)) {
+            return $selection;
+        }
+
+        $settings = ($this->trackingSettings)();
+        if (!is_array($settings)) {
+            return $selection;
+        }
+        $shortenLinks = Normalizer::checkbox($settings['shorten_links'] ?? false);
+        $selection['shorten_links'] = $shortenLinks;
+        $selection['add_source'] = $shortenLinks && Normalizer::checkbox($settings['add_source'] ?? false);
+
+        return $selection;
     }
 
     /**

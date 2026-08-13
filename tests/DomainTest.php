@@ -12,6 +12,7 @@ $requiredFiles = [
     'upload/extension/vedismm/admin/view/template/module/vedismm.twig',
     'upload/extension/vedismm/admin/language/en-gb/module/vedismm.php',
     'upload/extension/vedismm/admin/language/ru-ru/module/vedismm.php',
+    'upload/extension/vedismm/system/library/vedismm/SubmissionServiceFactory.php',
 ];
 foreach ($requiredFiles as $file) {
     opencart_check("{$file} exists", is_file($root . '/' . $file));
@@ -23,6 +24,7 @@ $classes = [
     'VediSMM\\OpenCart\\Idempotency',
     'VediSMM\\OpenCart\\Normalizer',
     'VediSMM\\OpenCart\\SubmissionService',
+    'VediSMM\\OpenCart\\SubmissionServiceFactory',
     'VediSMM\\OpenCart\\VediSMMGateway',
 ];
 foreach ($classes as $class) {

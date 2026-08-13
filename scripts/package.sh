@@ -15,6 +15,7 @@ required_files=(
   "upload/extension/vedismm/admin/language/en-gb/module/vedismm.php"
   "upload/extension/vedismm/admin/language/ru-ru/module/vedismm.php"
   "upload/extension/vedismm/system/library/vedismm/SubmissionService.php"
+  "upload/extension/vedismm/system/library/vedismm/SubmissionServiceFactory.php"
   "docs/en/guide.md"
   "docs/ru/guide.md"
   "marketplace/en/listing.md"
@@ -55,6 +56,7 @@ printf '%s\n' "$entries" | grep -q '^install.json$' || fail "archive misses inst
 printf '%s\n' "$entries" | grep -q '^upload/extension/vedismm/admin/controller/module/vedismm.php$' || fail "archive misses controller"
 printf '%s\n' "$entries" | grep -q '^upload/extension/vedismm/admin/view/template/module/vedismm.twig$' || fail "archive misses settings form"
 printf '%s\n' "$entries" | grep -q '^upload/extension/vedismm/admin/language/ru-ru/module/vedismm.php$' || fail "archive misses Russian language file"
+printf '%s\n' "$entries" | grep -q '^upload/extension/vedismm/system/library/vedismm/SubmissionServiceFactory.php$' || fail "archive misses configured submission factory"
 printf '%s\n' "$entries" | grep -q '^tests/' && fail "archive contains tests"
 
 printf 'Built %s\n' "$ZIPBALL"

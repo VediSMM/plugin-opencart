@@ -107,4 +107,59 @@ opencart_check('native settings form exposes accessible dependent tracking check
     && str_contains($templateSource, 'source.disabled = !shorten.checked')
     && str_contains($templateSource, 'name="user_token"'));
 
+$configuredCases = [
+    ['shorten' => 0, 'source' => 0, 'expected' => ['shorten_links' => false, 'add_source' => false]],
+    ['shorten' => 0, 'source' => 1, 'expected' => ['shorten_links' => false, 'add_source' => false]],
+    ['shorten' => 1, 'source' => 0, 'expected' => ['shorten_links' => true, 'add_source' => false]],
+    ['shorten' => 1, 'source' => 1, 'expected' => ['shorten_links' => true, 'add_source' => true]],
+    ['shorten' => 'on', 'source' => 'true', 'expected' => ['shorten_links' => false, 'add_source' => false]],
+];
+foreach ($configuredCases as $configuredCase) {
+    $configuredRequests = [];
+    $configuredTransport = static function (array $request) use (&$configuredRequests): array {
+        $configuredRequests[] = $request;
+        return [
+            'headers' => ['Request-Id' => 'configured-draft'],
+            'body' => ['data' => ['id' => 901, 'status' => 'draft', 'version' => 1]],
+        ];
+    };
+    $config = new class([
+        'config_vedismm_api_token' => 'configured-token',
+        'module_vedismm_api_base_url' => 'https://configured.example/api/v1',
+        'module_vedismm_shorten_links' => $configuredCase['shorten'],
+        'module_vedismm_add_source' => $configuredCase['source'],
+    ]) {
+        /** @param array<string,mixed> $values */
+        public function __construct(private readonly array $values) {}
+        public function get(string $key): mixed { return $this->values[$key] ?? null; }
+    };
+    $configuredService = (new \VediSMM\OpenCart\SubmissionServiceFactory($config, 'install-configured'))
+        ->create($configuredTransport);
+    $configuredService->submitProduct([
+        'product_id' => 77,
+        'name' => 'Configured product',
+        'url' => 'https://shop.example/product/77',
+    ], [
+        'account_ids' => ['101'],
+        'shorten_links' => false,
+        'add_source' => false,
+    ], [
+        'has_permission' => true,
+        'csrf_valid' => true,
+        'action' => 'draft',
+    ]);
+    $configuredBody = $configuredRequests[0]['body'] ?? [];
+    opencart_check(
+        'saved OpenCart tracking settings reach the gateway: ' . var_export([$configuredCase['shorten'], $configuredCase['source']], true),
+        ($configuredBody['options']['tracking'] ?? null) === $configuredCase['expected']
+        && ($configuredBody['account_ids'] ?? null) === [101]
+        && ($configuredBody['link'] ?? null) === 'https://shop.example/product/77'
+        && ($configuredRequests[0]['base_url'] ?? null) === 'https://configured.example/api/v1'
+        && ($configuredRequests[0]['headers']['Authorization'] ?? null) === 'Bearer configured-token'
+        && !array_key_exists('shorten_links', $configuredBody)
+        && !array_key_exists('add_source', $configuredBody),
+        $configuredBody,
+    );
+}
+
 opencart_finish();
