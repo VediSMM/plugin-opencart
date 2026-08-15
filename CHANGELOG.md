@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0-dev
+## 1.1.0 - 2026-08-15
 
 - Add explicit nested tracking options with strict OpenCart setting normalization.
 - Add accessible dependent link-shortening settings with server-side clamping.

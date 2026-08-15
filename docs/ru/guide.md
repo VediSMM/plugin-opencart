@@ -10,7 +10,7 @@ VediSMM для OpenCart отправляет товары и категории 
 
 ## Установка
 
-1. Соберите или скачайте `vedismm-opencart-1.0.0.ocmod.zip`.
+1. Соберите или скачайте `vedismm-opencart-1.1.0.ocmod.zip`.
 2. В админке OpenCart откройте Extensions → Installer и загрузите архив.
 3. Откройте Extensions → Extensions → Modules, установите VediSMM и нажмите Edit.
 4. Укажите API base URL `https://vedismm.ru/api/v1` и вставьте персональный токен.

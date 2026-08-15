@@ -4,7 +4,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BUILD_DIR="$(mktemp -d "${TMPDIR:-/tmp}/vedismm-opencart-package.XXXXXX")"
 DIST_DIR="$ROOT/dist"
-ZIPBALL="$DIST_DIR/vedismm-opencart-1.0.0.ocmod.zip"
+ZIPBALL="$DIST_DIR/vedismm-opencart-1.1.0.ocmod.zip"
 trap 'rm -rf "$BUILD_DIR"' EXIT
 
 required_files=(
