@@ -52,9 +52,9 @@ opencart_check('submission creates draft and versioned publish request',
     && $calls[0]['method'] === 'POST'
     && $calls[0]['path'] === '/posts'
     && $calls[0]['headers']['Authorization'] === 'Bearer secret-token'
-    && $calls[0]['headers']['Idempotency-Key'] === 'cms:install-abc:product:42:20260721010000:draft'
+    && preg_match('/^cms:install-abc:product:42:20260721010000:[0-9a-f]{16}:draft$/', $calls[0]['headers']['Idempotency-Key']) === 1
     && $calls[1]['path'] === '/posts/301/publish'
-    && $calls[1]['headers']['Idempotency-Key'] === 'cms:install-abc:product:42:20260721010000:publish'
+    && preg_match('/^cms:install-abc:product:42:20260721010000:[0-9a-f]{16}:publish$/', $calls[1]['headers']['Idempotency-Key']) === 1
     && $calls[1]['body'] === ['version' => 1]
     && $result['audit']['request_id'] === 'fixture-publish'
 );
@@ -167,6 +167,7 @@ if (!class_exists('Opencart\\System\\Engine\\Controller')) {
 namespace Opencart\System\Engine;
 class Controller
 {
+    public mixed $language;
     public mixed $load;
     public mixed $request;
     public mixed $user;
@@ -205,10 +206,14 @@ if (!in_array('vedismmtest', stream_get_wrappers(), true)) {
     stream_wrapper_register('vedismmtest', OpenCartTestStream::class);
 }
 
+define('HTTP_CATALOG', 'https://shop.example/');
 $controllerFile = dirname(__DIR__) . '/upload/extension/vedismm/admin/controller/module/vedismm.php';
 require_once $controllerFile;
 $controllerClass = 'Opencart\\Admin\\Controller\\Extension\\VediSMM\\Module\\VediSMM';
 $nativeController = new $controllerClass();
+$nativeController->language = new class {
+    public function get(string $key): string { return $key; }
+};
 $nativeController->load = new class {
     public function language(string $route): void {}
     public function model(string $route): void {}
@@ -230,11 +235,11 @@ $nativeController->session = (object) ['data' => ['user_token' => 'native-user-t
 $nativeController->config = new class {
     /** @var array<string,mixed> */
     private array $values = [
-        'config_vedismm_api_token' => 'native-config-token',
+        'module_vedismm_status' => 1,
+        'vedismm_private_token' => 'native-config-token',
         'module_vedismm_api_base_url' => 'vedismmtest://api/v1',
         'module_vedismm_shorten_links' => 1,
         'module_vedismm_add_source' => 1,
-        'config_url' => 'https://shop.example/',
         'config_currency' => 'RUB',
         'config_encryption' => 'install-native',
     ];
@@ -275,6 +280,8 @@ opencart_check('native OpenCart submit route loads product and reaches configure
     && ($nativeBody['title'] ?? null) === 'Native OpenCart product'
     && ($nativeBody['link'] ?? null) === 'https://shop.example/index.php?route=product/product&product_id=77'
     && ($nativeBody['options']['tracking'] ?? null) === ['shorten_links' => true, 'add_source' => true]
+    && ($nativeResponse['success'] ?? '') === 'text_draft'
+    && !str_contains((string) ($nativeRequest['options']['http']['header'] ?? ''), 'install-native')
     && ($nativeResponse['result']['post_id'] ?? null) === 909
     && !array_key_exists('shorten_links', $nativeBody ?? [])
     && !array_key_exists('add_source', $nativeBody ?? []),

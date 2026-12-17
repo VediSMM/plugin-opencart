@@ -1,45 +1,17 @@
-# VediSMM for OpenCart
+# VediSMM for OpenCart 1.3.0
 
-VediSMM for OpenCart connects OpenCart editorial content to the VediSMM API at `https://vedismm.ru/api/v1`.
-The plugin will normalize CMS content into the shared `DraftInput` contract, create VediSMM drafts, and let an editor explicitly schedule or publish them.
+Create a draft from a saved product. VediSMM receives the name, description, price, stock and product link. Choose destinations and schedule in VediSMM. Requires OpenCart 4.0 or 4.1, PHP 8.1+ with HTTPS and `allow_url_fopen`, and a VediSMM account.
 
-Status: `1.1.0`.
+[Setup guide](docs/en/guide.md) · [Русский](README.ru.md)
 
-## Planned Scope
+1. Upload `vedismm.ocmod.zip` via Extensions → Installer and click Install. Keep the exact filename because OpenCart derives the extension code from it.
+2. Under Extensions → Extensions → Modules, install VediSMM, edit it and enable the module.
+3. Keep `https://vedismm.ru/api/v1` and enter an [API token](https://vedismm.ru/app/api) with `posts:write`. Save. The token is stored separately from module settings in the OpenCart database. A blank field keeps the current token. Changing the URL requires re-entering the token. Use only a trusted endpoint.
+4. Enter a product ID and click **Create draft in VediSMM**. Access is checked on submission. Open the draft and verify price and stock. Saving settings or a product never sends it.
 
-- Store the VediSMM API token only in server-side OpenCart configuration.
-- Map a OpenCart content entity to `title`, `content`, `link`, `account_ids`, `group_ids`, and `media_ids`.
-- Create drafts with a stable CMS-scoped idempotency key.
-- Offer explicit draft, schedule, and publish actions. No automatic publish on content save.
-- Offer native, dependent link-shortening and network-source settings, both off by default.
-- Redact credentials and API tokens from logs, UI, test output, and screenshots.
+Extension directory — [OpenCart Extension Store](https://www.opencart.com/index.php?route=marketplace/extension).
 
-Tracking choices are sent only as `options.tracking.shorten_links` and
-`options.tracking.add_source`. Source attribution is available only while link
-shortening is enabled; disabling shortening forces source attribution off. The
-extension sends original content and URLs unchanged and stores no generated-link
-state. Settings saves use OpenCart's native modify permission and `user_token`
-flow.
-
-When source attribution is enabled, VediSMM uses each target network key. If a
-non-empty `utm_source` is absent, it adds `utm_source=<network>` and preserves
-any existing `utm_term`. If `utm_source` exists, it is preserved and all
-existing `utm_term` values are replaced (or one is added) with exactly one
-`utm_term=<network>`. Other query parameters, encoded values, their order, and
-the fragment remain unchanged.
-
-## Local Development
-
-This repository is intentionally independent from the main VediSMM application repository.
-Use the shared CMS plugin contract fixtures from `docs/cms-plugin-contract.json` in the main repository until a packaged test fixture is released here.
-
-## Distribution
-
-The free public listing target is OpenCart Extension Store: https://www.opencart.com/index.php?route=marketplace/extension
-Russian documentation is available in [README.ru.md](README.ru.md).
-
-Support: GitHub Issues.
-Security reports: use this repository's GitHub Security policy, not public issues.
+Build `bash scripts/package.sh` · Check `bash tests/smoke.sh`.
 
 ## Calendar readiness and CSV import
 

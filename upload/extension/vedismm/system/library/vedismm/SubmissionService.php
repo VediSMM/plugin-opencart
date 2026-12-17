@@ -30,6 +30,8 @@ final class SubmissionService
         $sourceId = (int) ($product['product_id'] ?? 0);
         $version = Normalizer::sourceVersion($product['date_modified'] ?? '', $sourceId ?: '1');
         $draft = ContentMapper::fromProduct($product, $selection)->toArray();
+        // A settings change can produce a different draft for the same saved product.
+        $version .= ':' . substr(hash('sha256', json_encode($draft, JSON_THROW_ON_ERROR)), 0, 16);
         $draftResponse = $this->gateway->createDraft($draft, Idempotency::forAction($this->installId, 'product', $sourceId, $version, 'draft'));
         $postId = (int) ($draftResponse['body']['data']['id'] ?? 0);
         $postVersion = (int) ($draftResponse['body']['data']['version'] ?? 1);

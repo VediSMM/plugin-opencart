@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.3.0] - 2026-12-17
+
+- Package the native OpenCart 4 directory structure, persist the first token, exclude the store key from API headers and normalize encoded product descriptions. Add localised setup feedback, draft status and a direct edit link.
+
 ## [1.2.0] - 2026-12-03
 
 - Link to the VediSMM calendar, CSV import and connected accounts in the CMS documentation.

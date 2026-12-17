@@ -15,6 +15,7 @@ final class ContentMapper
         $title = Normalizer::text($product['name'] ?? 'OpenCart product');
         $description = Normalizer::text(($product['meta_description'] ?? '') ?: ($product['description'] ?? ''));
         $price = trim((string) ($product['price'] ?? ''));
+        $price = preg_replace('/^(\d+\.\d{2}\d*?)0+$/', '$1', $price) ?? $price;
         $currency = trim((string) ($product['currency'] ?? ''));
         $quantity = trim((string) ($product['quantity'] ?? ''));
         $shortenLinks = Normalizer::checkbox($selection['shorten_links'] ?? false);
@@ -26,7 +27,7 @@ final class ContentMapper
             $details[] = trim($price . ' ' . $currency);
         }
         if ($quantity !== '') {
-            $details[] = 'In stock: ' . $quantity;
+            $details[] = ($product['stock_label'] ?? 'In stock') . ': ' . $quantity;
         }
 
         return new DraftInput(

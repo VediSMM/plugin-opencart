@@ -22,7 +22,7 @@ final class SubmissionServiceFactory
 
         return new SubmissionService(
             new VediSMMGateway(
-                (string) $this->value('config_vedismm_api_token'),
+                (string) ($this->value('vedismm_private_token') ?: $this->value('config_vedismm_api_token')),
                 $baseUrl,
                 $transport,
             ),

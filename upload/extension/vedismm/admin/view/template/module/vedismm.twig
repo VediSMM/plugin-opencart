@@ -6,10 +6,11 @@
         <button type="submit" form="form-vedismm" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa-solid fa-save"></i></button>
         <a href="{{ cancel }}" data-bs-toggle="tooltip" title="{{ button_cancel }}" class="btn btn-light"><i class="fa-solid fa-reply"></i></a>
       </div>
-      <h1>{{ heading_title }}</h1>
+      <h1><i class="fa-solid fa-paper-plane text-primary" aria-hidden="true"></i> {{ heading_title }}</h1>
     </div>
   </div>
   <div class="container-fluid">
+    {% if success %}<div class="alert alert-success" role="status">{{ success }}</div>{% endif %}
     <div class="card">
       <div class="card-header"><i class="fa-solid fa-share-nodes"></i> {{ text_edit }}</div>
       <div class="card-body">
@@ -26,16 +27,18 @@
           <div class="row mb-3">
             <label class="col-sm-2 col-form-label" for="input-base-url">{{ entry_api_base_url }}</label>
             <div class="col-sm-10">
-              <input type="url" name="module_vedismm_api_base_url" value="{{ api_base_url }}" id="input-base-url" class="form-control" placeholder="https://vedismm.ru/api/v1">
+              <input type="url" name="module_vedismm_api_base_url" value="{{ api_base_url|escape }}" required id="input-base-url" class="form-control" placeholder="https://vedismm.ru/api/v1">
             </div>
           </div>
           <div class="row mb-3">
             <label class="col-sm-2 col-form-label" for="input-token">{{ entry_api_token }}</label>
             <div class="col-sm-10">
-              <input type="password" name="module_vedismm_api_token" value="" id="input-token" class="form-control" autocomplete="new-password">
-              <div class="form-text">{% if token_present %}{{ text_token_saved }}{% else %}{{ help_api_token }}{% endif %}</div>
+              <input type="password" name="module_vedismm_api_token" value="" id="input-token" aria-describedby="vedismm-token-help" class="form-control" autocomplete="new-password">
+              <div class="form-text" id="vedismm-token-help">{% if token_present %}{{ text_token_saved }}{% else %}{{ help_api_token }}{% endif %} <a href="https://vedismm.ru/app/api" rel="noopener noreferrer" target="_blank">{{ button_token }}</a></div>
             </div>
           </div>
+          <details class="mb-3" {% if shorten_links %}open{% endif %}>
+            <summary class="mb-3">{{ text_tracking }}</summary>
           <div class="row mb-3">
             <label class="col-sm-2 col-form-label" for="input-shorten-links">{{ entry_shorten_links }}</label>
             <div class="col-sm-10">
@@ -51,9 +54,10 @@
               <div class="form-check form-switch form-switch-lg">
                 <input type="checkbox" name="module_vedismm_add_source" value="1" id="input-add-source" class="form-check-input" aria-describedby="help-add-source"{% if add_source %} checked{% endif %}{% if not shorten_links %} disabled{% endif %}>
               </div>
-              <div class="form-text" id="help-add-source">{{ help_add_source }}</div>
+              <div class="form-text" id="help-add-source">{{ help_add_source|escape }}</div>
             </div>
           </div>
+          </details>
           <input type="hidden" name="user_token" value="{{ user_token }}">
         </form>
       </div>
@@ -61,7 +65,8 @@
     <div class="card mt-3">
       <div class="card-header"><i class="fa-solid fa-paper-plane"></i> {{ text_submit_product }}</div>
       <div class="card-body">
-        <form id="form-vedismm-submit" action="{{ submit_action }}" method="post" data-oc-toggle="ajax">
+        {% if not token_present or not status %}<p class="alert alert-info">{{ error_setup }}</p>{% endif %}
+        <form id="form-vedismm-submit" action="{{ submit_action }}" method="post">
           <div class="row mb-3">
             <label class="col-sm-2 col-form-label" for="input-product-id">{{ entry_product_id }}</label>
             <div class="col-sm-10">
@@ -70,7 +75,9 @@
             </div>
           </div>
           <input type="hidden" name="user_token" value="{{ user_token }}">
-          <button type="submit" class="btn btn-primary">{{ button_create_draft }}</button>
+          <button type="submit" class="btn btn-primary" {% if not token_present or not status %}disabled{% endif %}>{{ button_create_draft }}</button>
+          <p role="status" class="mt-2 mb-0" id="vedismm-result" data-failed="{{ error_submit|escape }}"></p>
+          <a id="vedismm-draft" target="_blank" rel="noopener noreferrer" hidden>{{ text_open }}</a>
         </form>
       </div>
     </div>
@@ -78,6 +85,33 @@
 </div>
 <script>
 (() => {
+  const form = document.getElementById('form-vedismm-submit');
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    const button = form.querySelector('button');
+    if (button.disabled) return;
+    button.disabled = true;
+    const notice = document.getElementById('vedismm-result');
+    const link = document.getElementById('vedismm-draft');
+    notice.textContent = '';
+    link.hidden = true;
+    try {
+      const response = await fetch(form.action, { method: 'POST', body: new FormData(form) });
+      const data = await response.json();
+      const id = Number(data.result?.post_id);
+      if (data.success && Number.isSafeInteger(id) && id > 0) {
+        notice.textContent = data.success;
+        link.href = 'https://vedismm.ru/app/posts/' + id + '/edit';
+        link.hidden = false;
+      } else {
+        notice.textContent = data.error || notice.dataset.failed;
+      }
+    } catch {
+      notice.textContent = notice.dataset.failed;
+    } finally {
+      button.disabled = false;
+    }
+  });
   const shorten = document.getElementById('input-shorten-links');
   const source = document.getElementById('input-add-source');
 

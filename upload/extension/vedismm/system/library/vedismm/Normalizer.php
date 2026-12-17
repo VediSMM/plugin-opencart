@@ -13,7 +13,9 @@ final class Normalizer
 
     public static function text(mixed $value): string
     {
-        $text = html_entity_decode(strip_tags((string) $value), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $text = html_entity_decode((string) $value, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $text = preg_replace('~<(?:br|/p|/div|/li)\b[^>]*>~i', ' ', $text) ?? $text;
+        $text = strip_tags($text);
         $text = str_replace("\u{00A0}", ' ', $text);
         $text = preg_replace('/\s+/u', ' ', $text) ?? $text;
 

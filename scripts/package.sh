@@ -4,7 +4,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BUILD_DIR="$(mktemp -d "${TMPDIR:-/tmp}/vedismm-opencart-package.XXXXXX")"
 DIST_DIR="$ROOT/dist"
-ZIPBALL="$DIST_DIR/vedismm-opencart-1.2.0.ocmod.zip"
+ZIPBALL="$DIST_DIR/vedismm.ocmod.zip"
 trap 'rm -rf "$BUILD_DIR"' EXIT
 
 required_files=(
@@ -45,20 +45,20 @@ grep -q 'OpenCart Extension Store' "$ROOT/docs/en/guide.md" || fail "English gui
 mkdir -p "$BUILD_DIR" "$DIST_DIR"
 rm -f "$ZIPBALL"
 cp "$ROOT/install.json" "$BUILD_DIR/install.json"
-cp -R "$ROOT/upload" "$BUILD_DIR/upload"
+cp -R "$ROOT/upload/extension/vedismm/admin" "$ROOT/upload/extension/vedismm/system" "$BUILD_DIR/"
 
 (
   cd "$BUILD_DIR"
-  zip -qr "$ZIPBALL" install.json upload
+  find install.json admin system -type f ! -name ".*" | LC_ALL=C sort | zip -qX "$ZIPBALL" -@
 )
 
 entries="$(zipinfo -1 "$ZIPBALL")"
 printf '%s\n' "$entries" | grep -q '^install.json$' || fail "archive misses install.json"
-printf '%s\n' "$entries" | grep -q '^upload/extension/vedismm/admin/controller/module/vedismm.php$' || fail "archive misses controller"
-printf '%s\n' "$entries" | grep -q '^upload/extension/vedismm/admin/view/template/module/vedismm.twig$' || fail "archive misses settings form"
-printf '%s\n' "$entries" | grep -q '^upload/extension/vedismm/admin/language/ru-ru/module/vedismm.php$' || fail "archive misses Russian language file"
-printf '%s\n' "$entries" | grep -q '^upload/extension/vedismm/system/library/vedismm/SubmissionServiceFactory.php$' || fail "archive misses configured submission factory"
-printf '%s\n' "$entries" | grep -q '^upload/extension/vedismm/system/library/vedismm/bootstrap.php$' || fail "archive misses production autoloader"
+printf '%s\n' "$entries" | grep -q '^admin/controller/module/vedismm.php$' || fail "archive misses controller"
+printf '%s\n' "$entries" | grep -q '^admin/view/template/module/vedismm.twig$' || fail "archive misses settings form"
+printf '%s\n' "$entries" | grep -q '^admin/language/ru-ru/module/vedismm.php$' || fail "archive misses Russian language file"
+printf '%s\n' "$entries" | grep -q '^system/library/vedismm/SubmissionServiceFactory.php$' || fail "archive misses configured submission factory"
+printf '%s\n' "$entries" | grep -q '^system/library/vedismm/bootstrap.php$' || fail "archive misses production autoloader"
 printf '%s\n' "$entries" | grep -q '^tests/' && fail "archive contains tests"
 
 printf 'Built %s\n' "$ZIPBALL"

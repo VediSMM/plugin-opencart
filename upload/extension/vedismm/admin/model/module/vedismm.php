@@ -30,7 +30,7 @@ final class VediSMM extends \Opencart\System\Engine\Model
     public function saveApiToken(string $token): void
     {
         $this->load->model('setting/setting');
-        $this->model_setting_setting->editSettingValue('config', 'config_vedismm_api_token', $token);
+        $this->model_setting_setting->editSetting('vedismm_private', ['vedismm_private_token' => $token]);
     }
 
     /**
@@ -39,7 +39,7 @@ final class VediSMM extends \Opencart\System\Engine\Model
      */
     public function redactTokenForExport(array $settings): array
     {
-        unset($settings['config_vedismm_api_token'], $settings['module_vedismm_api_token']);
+        unset($settings['vedismm_private_token'], $settings['config_vedismm_api_token'], $settings['module_vedismm_api_token']);
 
         return $settings;
     }

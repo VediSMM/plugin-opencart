@@ -37,9 +37,9 @@ if (array_filter($classes, static fn (string $class): bool => !class_exists($cla
 $mapped = \VediSMM\OpenCart\ContentMapper::fromProduct([
     'product_id' => '42',
     'name' => '  OpenCart &amp; VediSMM  ',
-    'description' => '<p>Hello&nbsp;<strong>catalog</strong></p>',
+    'description' => '&lt;p&gt;Hello&nbsp;&lt;strong&gt;catalog&lt;/strong&gt;&lt;/p&gt;',
     'meta_description' => '',
-    'price' => '1200.00',
+    'price' => '1200.0000',
     'currency' => 'RUB',
     'quantity' => '5',
     'url' => 'https://shop.example/product/42',
@@ -50,6 +50,7 @@ $mapped = \VediSMM\OpenCart\ContentMapper::fromProduct([
 opencart_check('product mapper normalizes DraftInput',
     $mapped['title'] === 'OpenCart & VediSMM'
     && str_contains($mapped['content'], 'Hello catalog')
+    && !str_contains($mapped['content'], '<p>')
     && str_contains($mapped['content'], '1200.00 RUB')
     && $mapped['link'] === 'https://shop.example/product/42'
     && $mapped['account_ids'] === [101]
