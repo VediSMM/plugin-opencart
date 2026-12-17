@@ -1,4 +1,4 @@
-# VediSMM for OpenCart 1.3.0
+# VediSMM for OpenCart 1.4.0
 
 Create a draft from a saved product. VediSMM receives the name, description, price, stock and product link. Choose destinations and schedule in VediSMM. Requires OpenCart 4.0 or 4.1, PHP 8.1+ with HTTPS and `allow_url_fopen`, and a VediSMM account.
 

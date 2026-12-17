@@ -14,6 +14,7 @@ final class VediSMM extends \Opencart\System\Engine\Model
         $this->load->model('setting/setting');
         $shortenLinks = self::checkbox($data['module_vedismm_shorten_links'] ?? false);
         $settings = [
+            'module_vedismm_vk_message_button' => (int) self::checkbox($data['module_vedismm_vk_message_button'] ?? false),
             'module_vedismm_status' => (int) ($data['module_vedismm_status'] ?? 0),
             'module_vedismm_api_base_url' => trim((string) ($data['module_vedismm_api_base_url'] ?? 'https://vedismm.ru/api/v1')),
             'module_vedismm_shorten_links' => (int) $shortenLinks,

@@ -28,6 +28,7 @@ final class SubmissionServiceFactory
             ),
             $this->installId,
             fn (): array => [
+                'vk_message_button' => $this->value('module_vedismm_vk_message_button'),
                 'shorten_links' => $this->value('module_vedismm_shorten_links'),
                 'add_source' => $this->value('module_vedismm_add_source'),
             ],

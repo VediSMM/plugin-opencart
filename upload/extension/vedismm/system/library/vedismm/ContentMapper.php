@@ -8,7 +8,7 @@ final class ContentMapper
 {
     /**
      * @param array<string, mixed> $product
-     * @param array{account_ids?: list<mixed>, group_ids?: list<mixed>, media_ids?: list<mixed>, shorten_links?: mixed, add_source?: mixed} $selection
+     * @param array{account_ids?: list<mixed>, group_ids?: list<mixed>, media_ids?: list<mixed>, shorten_links?: mixed, add_source?: mixed, vk_message_button?: mixed} $selection
      */
     public static function fromProduct(array $product, array $selection): DraftInput
     {
@@ -46,12 +46,13 @@ final class ContentMapper
             ],
             $shortenLinks,
             $shortenLinks && Normalizer::checkbox($selection['add_source'] ?? false),
+            Normalizer::checkbox($selection['vk_message_button'] ?? false),
         );
     }
 
     /**
      * @param array<string, mixed> $category
-     * @param array{account_ids?: list<mixed>, group_ids?: list<mixed>, media_ids?: list<mixed>, shorten_links?: mixed, add_source?: mixed} $selection
+     * @param array{account_ids?: list<mixed>, group_ids?: list<mixed>, media_ids?: list<mixed>, shorten_links?: mixed, add_source?: mixed, vk_message_button?: mixed} $selection
      */
     public static function fromCategory(array $category, array $selection): DraftInput
     {
@@ -74,6 +75,7 @@ final class ContentMapper
             ],
             $shortenLinks,
             $shortenLinks && Normalizer::checkbox($selection['add_source'] ?? false),
+            Normalizer::checkbox($selection['vk_message_button'] ?? false),
         );
     }
 }

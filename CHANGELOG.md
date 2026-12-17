@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.0 - 2026-12-17
+
+- Add an optional VK community message button to new drafts.
+
 ## [1.3.0] - 2026-12-17
 
 - Package the native OpenCart 4 directory structure, persist the first token, exclude the store key from API headers and normalize encoded product descriptions. Add localised setup feedback, draft status and a direct edit link.

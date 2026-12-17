@@ -146,4 +146,11 @@ opencart_check('category mapper uses the same nested tracking contract',
 opencart_check('idempotency key uses OpenCart catalog resource',
     \VediSMM\OpenCart\Idempotency::forAction('install-abc', 'product', 42, '20260721010000', 'draft') === 'cms:install-abc:product:42:20260721010000:draft');
 
+$buttonDraft = \VediSMM\OpenCart\ContentMapper::fromProduct([], ['vk_message_button' => '1'])->toArray();
+$plainDraft = \VediSMM\OpenCart\ContentMapper::fromProduct([], ['vk_message_button' => '0'])->toArray();
+opencart_check('VK community button is opt-in, top-level and independent of link tracking',
+    ($buttonDraft['vk_message_button'] ?? false) === true && !isset($plainDraft['vk_message_button'])
+    && !isset($buttonDraft['options']['tracking']['vk_message_button'])
+    && $buttonDraft['options'] === $plainDraft['options']);
+
 opencart_finish();
