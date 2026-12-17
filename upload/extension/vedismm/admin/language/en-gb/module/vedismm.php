@@ -32,3 +32,5 @@ $_['error_submit'] = 'The draft was not confirmed. Check VediSMM before retrying
 $_['text_draft'] = 'Draft created. Nothing was published.';
 $_['text_open'] = 'Open draft';
 $_['text_stock'] = 'In stock';
+$_['entry_vk_button'] = 'VK “Message community” button';
+$_['help_vk_button'] = 'Choose a VK ID community with messages enabled and add 1–10 photos to the draft in VediSMM.';

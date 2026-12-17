@@ -68,6 +68,7 @@ final class SubmissionService
         }
         $shortenLinks = Normalizer::checkbox($settings['shorten_links'] ?? false);
         $selection['shorten_links'] = $shortenLinks;
+        $selection['vk_message_button'] = Normalizer::checkbox($settings['vk_message_button'] ?? false);
         $selection['add_source'] = $shortenLinks && Normalizer::checkbox($settings['add_source'] ?? false);
 
         return $selection;

@@ -58,6 +58,11 @@
             </div>
           </div>
           </details>
+          <div class="form-check form-switch mb-3">
+            <input type="checkbox" class="form-check-input" name="module_vedismm_vk_message_button" id="input-vk-button" value="1" aria-describedby="help-vk-button"{% if vk_message_button %} checked{% endif %}>
+            <label for="input-vk-button" class="form-check-label">{{ entry_vk_button }}</label>
+            <div class="form-text" id="help-vk-button">{{ help_vk_button }}</div>
+          </div>
           <input type="hidden" name="user_token" value="{{ user_token }}">
         </form>
       </div>

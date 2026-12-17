@@ -51,6 +51,7 @@ final class VediSMM extends \Opencart\System\Engine\Controller
             'api_base_url' => $this->config->get('module_vedismm_api_base_url') ?: 'https://vedismm.ru/api/v1',
             'status' => (bool) $this->config->get('module_vedismm_status'),
             'token_present' => (bool) ($this->config->get('vedismm_private_token') ?: $this->config->get('config_vedismm_api_token')),
+            'vk_message_button' => self::checkbox($this->config->get('module_vedismm_vk_message_button')),
             'shorten_links' => $shortenLinks,
             'add_source' => $shortenLinks && self::checkbox($this->config->get('module_vedismm_add_source')),
             'user_token' => $this->session->data['user_token'] ?? '',
