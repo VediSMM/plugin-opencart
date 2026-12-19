@@ -1,4 +1,4 @@
-# VediSMM for OpenCart 1.4.0
+# VediSMM for OpenCart 1.4.1
 
 Create a draft from a saved product. VediSMM receives the name, description, price, stock and product link. Choose destinations and schedule in VediSMM. Requires OpenCart 4.0 or 4.1, PHP 8.1+ with HTTPS and `allow_url_fopen`, and a VediSMM account.
 
@@ -24,3 +24,7 @@ For a custom batch integration, use the [REST API reference](https://vedismm.ru/
 ## VK “Message community” button
 
 Opt in when creating a draft. Choose a VK ID community with messages enabled and add 1–10 photos to the draft in VediSMM. The button opens the chat of the publishing community. The top-level `vk_message_button` flag is off by default and independent of link tracking. Check the VK preview before publishing.
+
+## Request limits
+
+Authenticated requests send `plugin-opencart` in `X-VediSMM-Client`. API, MCP, SDK and plugin requests share a per-user quota. On HTTP 429, wait for the number of seconds in `Retry-After`. Check usage in the [dashboard](https://vedismm.ru/app/api).

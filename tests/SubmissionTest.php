@@ -52,6 +52,7 @@ opencart_check('submission creates draft and versioned publish request',
     && $calls[0]['method'] === 'POST'
     && $calls[0]['path'] === '/posts'
     && $calls[0]['headers']['Authorization'] === 'Bearer secret-token'
+    && $calls[0]['headers']['X-VediSMM-Client'] === 'plugin-opencart'
     && preg_match('/^cms:install-abc:product:42:20260721010000:[0-9a-f]{16}:draft$/', $calls[0]['headers']['Idempotency-Key']) === 1
     && $calls[1]['path'] === '/posts/301/publish'
     && preg_match('/^cms:install-abc:product:42:20260721010000:[0-9a-f]{16}:publish$/', $calls[1]['headers']['Idempotency-Key']) === 1
