@@ -34,3 +34,4 @@ $_['text_open'] = 'Open draft';
 $_['text_stock'] = 'In stock';
 $_['entry_vk_button'] = 'VK “Message community” button';
 $_['help_vk_button'] = 'Choose a VK ID community with messages enabled and add 1–10 photos to the draft in VediSMM.';
+$_['text_audience'] = 'View audience report';
