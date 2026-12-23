@@ -29,6 +29,18 @@ final class SubmissionService
         $action = (string) ($context['action'] ?? 'draft');
         $sourceId = (int) ($product['product_id'] ?? 0);
         $version = Normalizer::sourceVersion($product['date_modified'] ?? '', $sourceId ?: '1');
+        // Only a draft may acquire a destination without an explicit selection.
+        $account = getenv('VEDISMM_VK_ACCOUNT_ID');
+        if ($account !== false && $account !== '') {
+            $ids = $selection['account_ids'] ?? [];
+            if (!preg_match('/^[1-9][0-9]{0,9}$/D', $account) || (string) (int) $account !== $account || (int) $account > 4294967295
+                || !empty($selection['group_ids'])
+                || ($ids !== [(int) $account] && $ids !== [$account]
+                    && ($ids !== [] || ($context['action'] ?? 'draft') !== 'draft'))) {
+                throw new RuntimeException('community_token_restricted', 403);
+            }
+            $selection['account_ids'] = [(int) $account];
+        }
         $draft = ContentMapper::fromProduct($product, $selection)->toArray();
         // A settings change can produce a different draft for the same saved product.
         $version .= ':' . substr(hash('sha256', json_encode($draft, JSON_THROW_ON_ERROR)), 0, 16);
