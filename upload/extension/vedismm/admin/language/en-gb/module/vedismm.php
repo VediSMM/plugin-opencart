@@ -35,3 +35,5 @@ $_['text_stock'] = 'In stock';
 $_['entry_vk_button'] = 'VK “Message community” button';
 $_['help_vk_button'] = 'Choose a VK ID community with messages enabled and add 1–10 photos to the draft in VediSMM.';
 $_['text_audience'] = 'View audience report';
+$_['text_rss'] = 'Connect an RSS feed';
+$_['help_rss'] = 'Use the public RSS or Atom feed from your OpenCart blog or catalog extension. To avoid duplicates, do not send the same posts through the plugin.';
